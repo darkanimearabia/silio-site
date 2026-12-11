@@ -1,0 +1,133 @@
+/* =====================================================================
+   silio-print.css — قالب A4 واحد لكل تصدير PDF في البرنامج
+   نفس ترويسة وطباعة الباكينج: شعار HT + العنوان + شعار ITALIANO،
+   ونفس الخط والحدود وحجم الورق، حتى لا تختلف التصديرات عن بعضها.
+   ===================================================================== */
+
+#silioPrintRoot { display: none; }
+
+.silio-print-doc {
+  direction: rtl;
+  background: #fff;
+  color: #111827;
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.45;
+}
+
+.silio-print-doc .print-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 8px;
+  border-bottom: 2px solid #1f3864;
+  margin-bottom: 10px;
+}
+
+.silio-print-doc .print-logo {
+  height: 38px;
+  width: auto;
+  max-width: 140px;
+  object-fit: contain;
+}
+
+.silio-print-doc .print-title-block { text-align: center; flex: 1; }
+
+.silio-print-doc .print-title-block h1 {
+  margin: 0;
+  font-size: 16pt;
+  font-weight: 800;
+  color: #1f3864;
+  letter-spacing: .5px;
+}
+
+.silio-print-doc .print-subtitle {
+  margin-top: 2px;
+  font-size: 9.5pt;
+  color: #4b5563;
+  font-weight: 700;
+}
+
+.silio-print-doc .print-meta-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 8.5pt;
+  color: #5d6b82;
+  margin: 0 0 8px;
+}
+
+.silio-print-doc table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+
+.silio-print-doc th,
+.silio-print-doc td {
+  border: 1px solid #c9d2e0;
+  padding: 3px 6px;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.silio-print-doc thead th { background: #dce6f1; color: #1f3864; font-weight: 800; }
+.silio-print-doc tbody tr:nth-child(even) td { background: #f7fafc; }
+.silio-print-doc .grid { max-height: none !important; overflow: visible !important; border-radius: 0; }
+.silio-print-doc th { position: static !important; }
+
+
+/* ---- حدود وشبكة ظاهرة على كل جدول وكل بلوك داخل الورقة (نفس شكل جدول الباكينج) ---- */
+.silio-print-doc table,
+.silio-print-doc .grid,
+.silio-print-doc table.grid {
+  border: 1px solid #1f3864 !important;
+  border-collapse: collapse !important;
+  width: 100% !important;
+}
+.silio-print-doc th,
+.silio-print-doc td {
+  border: 1px solid #1f3864 !important;
+  padding: 4px 6px !important;
+  background-clip: padding-box !important;
+}
+.silio-print-doc thead th,
+.silio-print-doc table thead th {
+  background: #dce6f1 !important;
+  color: #1f3864 !important;
+  font-weight: 800 !important;
+}
+.silio-print-doc tbody tr:nth-child(even) > td { background: #f2f6fb !important; }
+.silio-print-doc tbody tr:nth-child(odd) > td { background: #ffffff !important; }
+
+/* بلوكات اللوحة (البطاقات) تأخذ نفس الإطار بدل النص بلا حدود */
+.silio-print-doc .kpis { display: flex !important; gap: 6px !important; flex-wrap: wrap !important; }
+.silio-print-doc .kpi {
+  background: #ffffff !important;
+  color: #1f3864 !important;
+  border: 1px solid #1f3864 !important;
+  border-radius: 0 !important;
+  padding: 6px 10px !important;
+  font-weight: 700 !important;
+}
+.silio-print-doc .kpi b { display: block; color: #111827 !important; font-size: 12pt !important; }
+.silio-print-doc .card,
+.silio-print-doc .sum-card,
+.silio-print-doc .stat {
+  border: 1px solid #1f3864 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+}
+
+@media print {
+  body.silio-printing { background: #fff !important; }
+  body.silio-printing > *:not(#silioPrintRoot) { display: none !important; }
+  body.silio-printing #silioPrintRoot {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .silio-print-doc table { page-break-inside: auto; }
+  .silio-print-doc tr { page-break-inside: avoid; }
+  .silio-print-doc thead { display: table-header-group; }
+}

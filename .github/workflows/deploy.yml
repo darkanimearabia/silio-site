@@ -1,0 +1,43 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check deploy token
+        id: gate
+        run: |
+          if [ -n "${{ secrets.CLOUDFLARE_API_TOKEN }}" ]; then
+            echo "ready=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=0" >> "$GITHUB_OUTPUT"
+            echo "CLOUDFLARE_API_TOKEN is not set - skipping deploy." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Build static bundle
+        if: steps.gate.outputs.ready == '1'
+        run: |
+          mkdir -p dist
+          rsync -a --exclude='.git' --exclude='.github' --exclude='database' --exclude='supabase' \
+            --exclude='README.md' --exclude='CHANGELOG.md' --exclude='.gitignore' --exclude='.env*' \
+            --exclude='dist' ./ dist/
+          find dist -type f | wc -l
+
+      - name: Deploy to Cloudflare Pages (silio-v7)
+        if: steps.gate.outputs.ready == '1'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=silio-v7 --branch=main --commit-dirty=true

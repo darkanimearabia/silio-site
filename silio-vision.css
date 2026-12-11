@@ -1,0 +1,943 @@
+/* =====================================================================
+   سيليو — واجهة نظام VISION SCAN المستقلة (المرحلة الرابعة)
+   • معزولة بالكامل تحت #vision-root ولا تؤثر على أي تنسيق في CUT SILIO أو البوابة.
+   • تصميم عربي RTL داكن بتدرجات زمردية وفيروزية متجاوب على الكمبيوتر والتابلت والموبايل.
+   ===================================================================== */
+
+#vision-root {
+  --vs-surface: rgba(9, 31, 39, 0.88);
+  --vs-surface-2: rgba(12, 41, 51, 0.72);
+  --vs-surface-soft: rgba(255, 255, 255, 0.04);
+  --vs-border: rgba(52, 211, 153, 0.24);
+  --vs-border-strong: rgba(52, 211, 153, 0.55);
+  --vs-ink: #e8fbf8;
+  --vs-mut: #94bfb9;
+  --vs-accent: #10b981;
+  --vs-accent-2: #06b6d4;
+  --vs-ok-bg: rgba(16, 185, 129, 0.16);
+  --vs-ok-bd: rgba(52, 211, 153, 0.48);
+  --vs-ok-ink: #6ee7b7;
+  --vs-warn-bg: rgba(245, 158, 11, 0.15);
+  --vs-warn-bd: rgba(251, 191, 36, 0.48);
+  --vs-warn-ink: #fde68a;
+  --vs-bad-bg: rgba(239, 68, 68, 0.16);
+  --vs-bad-bd: rgba(248, 113, 113, 0.5);
+  --vs-bad-ink: #fecaca;
+  --vs-info-bg: rgba(6, 182, 212, 0.14);
+  --vs-info-bd: rgba(34, 211, 238, 0.4);
+  --vs-info-ink: #a5f3fc;
+}
+
+#vision-root *,
+#vision-root *::before,
+#vision-root *::after {
+  box-sizing: border-box;
+}
+
+#vision-root .vs-body {
+  max-width: 1220px;
+  padding: 22px 20px 44px;
+  gap: 18px;
+}
+
+/* ---------- ترويسة الصفحة وشريط الحالة ---------- */
+#vision-root .vs-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(10, 42, 50, 0.92), rgba(7, 25, 33, 0.92));
+  border: 1px solid var(--vs-border);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+}
+
+#vision-root .vs-hero-main h1 {
+  margin: 0 0 4px;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 800;
+  color: #ecfdf5;
+}
+
+#vision-root .vs-hero-main p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--vs-mut);
+  line-height: 1.55;
+}
+
+#vision-root .vs-status-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#vision-root .vs-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--vs-border);
+  background: var(--vs-surface-soft);
+  color: var(--vs-ink);
+  max-width: 100%;
+}
+
+#vision-root .vs-pill--ok {
+  background: var(--vs-ok-bg);
+  border-color: var(--vs-ok-bd);
+  color: var(--vs-ok-ink);
+}
+
+#vision-root .vs-pill--warn {
+  background: var(--vs-warn-bg);
+  border-color: var(--vs-warn-bd);
+  color: var(--vs-warn-ink);
+}
+
+#vision-root .vs-pill--bad {
+  background: var(--vs-bad-bg);
+  border-color: var(--vs-bad-bd);
+  color: var(--vs-bad-ink);
+}
+
+#vision-root .vs-pill--info {
+  background: var(--vs-info-bg);
+  border-color: var(--vs-info-bd);
+  color: var(--vs-info-ink);
+}
+
+/* ---------- اختيار وضع الفحص ---------- */
+#vision-root .vs-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#vision-root .vs-mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  text-align: right;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  background: rgba(8, 28, 36, 0.78);
+  color: var(--vs-ink);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+#vision-root .vs-mode-btn:hover {
+  border-color: rgba(52, 211, 153, 0.52);
+  background: rgba(11, 39, 49, 0.9);
+}
+
+#vision-root .vs-mode-btn.is-active {
+  border-color: #34d399;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.16));
+  box-shadow: 0 10px 28px rgba(6, 95, 70, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+#vision-root .vs-mode-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  flex-shrink: 0;
+}
+
+#vision-root .vs-mode-btn.is-active .vs-mode-ico {
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  border-color: transparent;
+  color: #042228;
+}
+
+#vision-root .vs-mode-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+#vision-root .vs-mode-txt strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ecfdf5;
+}
+
+#vision-root .vs-mode-txt span {
+  font-size: 12.5px;
+  color: var(--vs-mut);
+  line-height: 1.45;
+}
+
+/* ---------- الشبكة الرئيسية: الالتقاط + النتائج ---------- */
+#vision-root .vs-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+  gap: 18px;
+  align-items: start;
+}
+
+#vision-root .vs-panel {
+  border-radius: 18px;
+  padding: 18px;
+  background: var(--vs-surface);
+  border: 1px solid var(--vs-border);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+#vision-root .vs-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#vision-root .vs-panel-head h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #a7f3d0;
+}
+
+#vision-root .vs-panel-sub {
+  font-size: 12.5px;
+  color: var(--vs-mut);
+}
+
+/* ---------- الأزرار ---------- */
+#vision-root .vs-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+#vision-root .vs-btn--primary {
+  background: linear-gradient(135deg, #10b981 0%, #0891b2 100%);
+  border-color: rgba(110, 231, 183, 0.7);
+  color: #041d22;
+  font-weight: 800;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.28);
+}
+
+#vision-root .vs-btn--primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #34d399 0%, #22d3ee 100%);
+  border-color: #a7f3d0;
+}
+
+#vision-root .vs-btn--lg {
+  width: 100%;
+  justify-content: center;
+  padding: 12px 18px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+
+#vision-root .vs-btn--ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #d7ecea;
+}
+
+#vision-root .vs-btn--ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(148, 163, 184, 0.55);
+}
+
+#vision-root .vs-btn--warn {
+  background: var(--vs-warn-bg);
+  border-color: var(--vs-warn-bd);
+  color: var(--vs-warn-ink);
+}
+
+#vision-root .vs-btn--sm {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+#vision-root .vs-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+#vision-root .vs-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- منطقة الكاميرا والمعاينة ---------- */
+#vision-root .vs-capture-box {
+  border-radius: 14px;
+  border: 1.5px dashed rgba(52, 211, 153, 0.34);
+  background: rgba(4, 17, 23, 0.72);
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  padding: 14px;
+  text-align: center;
+}
+
+#vision-root .vs-capture-box.has-media {
+  border-style: solid;
+  border-color: rgba(52, 211, 153, 0.5);
+  padding: 10px;
+}
+
+#vision-root .vs-empty-capture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+  max-width: 340px;
+}
+
+#vision-root .vs-empty-ico {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+}
+
+#vision-root .vs-empty-capture strong {
+  font-size: 14.5px;
+  color: #d1fae5;
+}
+
+#vision-root .vs-empty-capture span {
+  font-size: 12.5px;
+  color: var(--vs-mut);
+  line-height: 1.55;
+}
+
+#vision-root .vs-video-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+}
+
+#vision-root .vs-video {
+  width: 100%;
+  max-height: 340px;
+  border-radius: 11px;
+  background: #020b0f;
+  object-fit: cover;
+  display: block;
+}
+
+#vision-root .vs-preview-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#vision-root .vs-preview-img {
+  width: 100%;
+  max-height: 340px;
+  border-radius: 11px;
+  object-fit: contain;
+  background: #030e14;
+  display: block;
+}
+
+#vision-root .vs-preview-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 12px;
+  color: var(--vs-mut);
+}
+
+#vision-root .vs-preview-name {
+  color: #e6f7f5;
+  font-weight: 700;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+/* ---------- التنبيهات والأخطاء والتحميل ---------- */
+#vision-root .vs-alert {
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#vision-root .vs-alert strong {
+  font-size: 14px;
+}
+
+#vision-root .vs-alert--ok {
+  background: var(--vs-ok-bg);
+  border-color: var(--vs-ok-bd);
+  color: var(--vs-ok-ink);
+}
+
+#vision-root .vs-alert--warn {
+  background: var(--vs-warn-bg);
+  border-color: var(--vs-warn-bd);
+  color: var(--vs-warn-ink);
+}
+
+#vision-root .vs-alert--bad {
+  background: var(--vs-bad-bg);
+  border-color: var(--vs-bad-bd);
+  color: var(--vs-bad-ink);
+}
+
+#vision-root .vs-alert--info {
+  background: var(--vs-info-bg);
+  border-color: var(--vs-info-bd);
+  color: var(--vs-info-ink);
+}
+
+#vision-root .vs-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 16px;
+  border-radius: 14px;
+  background: rgba(6, 29, 36, 0.72);
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  text-align: center;
+}
+
+#vision-root .vs-spinner {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 3.5px solid rgba(52, 211, 153, 0.22);
+  border-top-color: #34d399;
+  border-left-color: #22d3ee;
+  animation: vsSpin 0.85s linear infinite;
+}
+
+@keyframes vsSpin {
+  to { transform: rotate(360deg); }
+}
+
+#vision-root .vs-progress-track {
+  width: 100%;
+  max-width: 280px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+#vision-root .vs-progress-bar {
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #22d3ee);
+  animation: vsProgress 1.35s ease-in-out infinite;
+}
+
+@keyframes vsProgress {
+  0% { transform: translateX(120%); }
+  100% { transform: translateX(-160%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #vision-root .vs-spinner,
+  #vision-root .vs-progress-bar {
+    animation: none;
+  }
+}
+
+/* ---------- بطاقات النتائج ---------- */
+#vision-root .vs-result-empty {
+  padding: 30px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(148, 163, 184, 0.24);
+  text-align: center;
+  color: var(--vs-mut);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+#vision-root .vs-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#vision-root .vs-match-card {
+  border-radius: 14px;
+  padding: 14px;
+  background: rgba(6, 24, 31, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#vision-root .vs-match-card.is-top {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: linear-gradient(150deg, rgba(16, 185, 129, 0.13), rgba(6, 27, 34, 0.92));
+}
+
+#vision-root .vs-match-card.has-conflict {
+  border-color: rgba(248, 113, 113, 0.6);
+}
+
+#vision-root .vs-match-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#vision-root .vs-match-title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+#vision-root .vs-match-code {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ecfdf5;
+  word-break: break-word;
+}
+
+#vision-root .vs-match-sub {
+  font-size: 13px;
+  color: #b7ded9;
+}
+
+#vision-root .vs-conf-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 112px;
+}
+
+#vision-root .vs-conf-val {
+  font-size: 15px;
+  font-weight: 800;
+  color: #6ee7b7;
+}
+
+#vision-root .vs-conf-val.is-low {
+  color: #fde68a;
+}
+
+#vision-root .vs-conf-val.is-bad {
+  color: #fca5a5;
+}
+
+#vision-root .vs-conf-bar {
+  width: 112px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+#vision-root .vs-conf-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #22d3ee);
+}
+
+#vision-root .vs-conf-fill.is-low {
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+#vision-root .vs-conf-fill.is-bad {
+  background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+#vision-root .vs-conf-note {
+  font-size: 10.5px;
+  color: var(--vs-mut);
+  line-height: 1.3;
+  text-align: left;
+}
+
+#vision-root .vs-reason {
+  margin: 0;
+  font-size: 13px;
+  color: #d6efec;
+  line-height: 1.55;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+#vision-root .vs-diff-list,
+#vision-root .vs-conflict-list {
+  margin: 0;
+  padding: 0 18px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+#vision-root .vs-diff-list {
+  color: #fde68a;
+}
+
+#vision-root .vs-conflict-list {
+  color: #fecaca;
+}
+
+/* ---------- صور الموديل والإذن الموقعة ---------- */
+#vision-root .vs-img-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+
+#vision-root .vs-img-tile {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(52, 211, 153, 0.28);
+  background: rgba(3, 14, 20, 0.86);
+  display: flex;
+  flex-direction: column;
+}
+
+#vision-root .vs-img-tile button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: block;
+  width: 100%;
+}
+
+#vision-root .vs-img-tile img {
+  width: 100%;
+  height: 118px;
+  object-fit: contain;
+  background: #030e14;
+  display: block;
+}
+
+#vision-root .vs-section-title {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: #a7f3d0;
+}
+
+#vision-root .vs-img-cap {
+  padding: 5px 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #a7f3d0;
+  text-align: center;
+  background: rgba(16, 185, 129, 0.08);
+}
+
+#vision-root .vs-img-expired {
+  padding: 14px 8px;
+  font-size: 11.5px;
+  color: var(--vs-warn-ink);
+  text-align: center;
+  line-height: 1.45;
+  background: rgba(245, 158, 11, 0.09);
+}
+
+/* ---------- بطاقة البيانات المستخرجة من الإذن ---------- */
+#vision-root .vs-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+}
+
+#vision-root .vs-kv {
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#vision-root .vs-kv span {
+  font-size: 11.5px;
+  color: var(--vs-mut);
+}
+
+#vision-root .vs-kv strong {
+  font-size: 14px;
+  color: #ecfdf5;
+  word-break: break-word;
+}
+
+#vision-root .vs-qty-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+#vision-root .vs-qty-table th,
+#vision-root .vs-qty-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  text-align: right;
+}
+
+#vision-root .vs-qty-table th {
+  color: #99f6e4;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.09);
+}
+
+/* ---------- القسم السفلي: الفهرسة للمدير + سجل الفحوصات ---------- */
+#vision-root .vs-admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 10px;
+}
+
+#vision-root .vs-stat {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(52, 211, 153, 0.2);
+}
+
+#vision-root .vs-stat span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--vs-mut);
+  margin-bottom: 3px;
+}
+
+#vision-root .vs-stat strong {
+  font-size: 18px;
+  font-weight: 900;
+  color: #6ee7b7;
+}
+
+#vision-root .vs-history-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#vision-root .vs-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+#vision-root .vs-history-table th,
+#vision-root .vs-history-table td {
+  padding: 10px 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  text-align: right;
+  vertical-align: middle;
+}
+
+#vision-root .vs-history-table th {
+  color: #a7f3d0;
+  font-size: 12px;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.08);
+  white-space: nowrap;
+}
+
+#vision-root .vs-history-cards {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#vision-root .vs-hcard {
+  border-radius: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#vision-root .vs-hcard-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- عارض الصورة المكبرة (Lightbox) ---------- */
+#vision-root .vs-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(2, 10, 14, 0.86);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+#vision-root .vs-lightbox-box {
+  max-width: min(92vw, 760px);
+  max-height: 90vh;
+  background: #071c24;
+  border: 1px solid rgba(52, 211, 153, 0.48);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#vision-root .vs-lightbox-box img {
+  max-width: 100%;
+  max-height: 74vh;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #020a0e;
+}
+
+/* ---------- الاستجابة للتابلت والموبايل ---------- */
+@media (max-width: 960px) {
+  #vision-root .vs-workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 780px) {
+  #vision-root .vs-body {
+    padding: 16px 12px 32px;
+    gap: 14px;
+  }
+  #vision-root .vs-hero {
+    padding: 14px;
+  }
+  #vision-root .vs-modes {
+    grid-template-columns: 1fr;
+  }
+  #vision-root .vs-panel {
+    padding: 14px;
+  }
+  #vision-root .vs-history-wrap {
+    display: none;
+  }
+  #vision-root .vs-history-cards {
+    display: flex;
+  }
+  #vision-root .vs-preview-name {
+    max-width: 160px;
+  }
+}
+
+/* ---------- تحسينات العرض للتصحيح التلقائي وإعادة المحاولة ومناطق إذن القص ---------- */
+#vision-root .vs-preview-opt {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  color: #a7f3d0;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#vision-root .vs-retry-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+#vision-root .vs-retry-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #94a3b8;
+}
+
+#vision-root .vs-retry-pill.is-done {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #a7f3d0;
+}
+
+#vision-root .vs-retry-pill.is-active {
+  background: rgba(34, 211, 238, 0.18);
+  border-color: rgba(34, 211, 238, 0.65);
+  color: #cffafe;
+}
+
+#vision-root .vs-region-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}

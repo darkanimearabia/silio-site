@@ -1,0 +1,12 @@
+# أسرار — لا تُرفع أبداً
+.env
+.env.*
+silio-keys.env
+*.key
+*.pem
+
+# نظام
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
